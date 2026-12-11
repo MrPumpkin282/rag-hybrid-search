@@ -45,10 +45,7 @@ def _split_heading(block: str) -> tuple[str | None, str]:
         heading = md.group(2).strip()
     elif HEADING_RE.match(first):
         heading = first
-    if heading:
-        body = "\n".join(lines[1:]).strip()
-    else:
-        body = block.strip()
+    body = "\n".join(lines[1:]).strip() if heading else block.strip()
     return heading, body
 
 

@@ -7,12 +7,11 @@ neighbor; near-duplicates are skipped.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Union
 
 import faiss
 import numpy as np
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 
 class CosineDeduplicator:

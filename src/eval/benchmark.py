@@ -134,7 +134,7 @@ def _run_case(
     verification = verifier.verify(gen_result.answer, reranked_chunks)
 
     # 4. Confidence (uses Groq for answer_completeness judge)
-    conf_result = scorer.compute(
+    scorer.compute(
         question_text, gen_result.answer, reranked, verification
     )
 
@@ -194,7 +194,7 @@ def _run_strategy(
     print(f"{'='*60}")
 
     # Build/load index
-    indexer = _build_index(strategy, documents, embeddings, force_rebuild=force_rebuild)
+    _build_index(strategy, documents, embeddings, force_rebuild=force_rebuild)
 
     # Create retriever for this strategy
     retriever = HybridRetriever(strategy=strategy)

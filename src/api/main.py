@@ -159,7 +159,7 @@ def _run_pipeline(
     top_k: int,
 ) -> AskResponse:
     """Execute the full ask pipeline for a single question."""
-    indexer = _get_indexer(strategy)
+    _get_indexer(strategy)
 
     # Retrieval
     retriever = HybridRetriever(strategy=strategy)

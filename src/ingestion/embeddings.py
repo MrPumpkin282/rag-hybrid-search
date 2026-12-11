@@ -87,7 +87,7 @@ class OllamaHFEmbeddings(Embeddings):
         return arr / norms
 
     def _embed_with_retry(self, texts: list[str]) -> np.ndarray:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 raw = self._ollama.embed_documents(texts)

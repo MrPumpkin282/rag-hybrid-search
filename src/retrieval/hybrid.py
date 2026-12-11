@@ -56,8 +56,6 @@ class HybridRetriever:
         sparse_results: list[tuple[Chunk, float]],
         top_n: int = 20,
     ) -> list[tuple[Chunk, float]]:
-        dense_rank: dict[int, int] = {id(c): r for r, (c, _) in enumerate(dense_results)}
-        sparse_rank: dict[int, int] = {id(c): r for r, (c, _) in enumerate(sparse_results)}
 
         combined: dict[int, tuple[Chunk, float]] = {}
         for rank, (chunk, score) in enumerate(dense_results):
