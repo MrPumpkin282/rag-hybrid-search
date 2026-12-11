@@ -22,11 +22,10 @@ API_BASE = "http://localhost:8000"
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Hybrid RAG Pipeline",
-    page_icon="📚",
     layout="wide",
 )
 
-st.title("📚 Hybrid RAG Pipeline — *Automate the Boring Stuff with Python*")
+st.title("Hybrid RAG Pipeline — Automate the Boring Stuff with Python")
 
 # ---------------------------------------------------------------------------
 # Sidebar
@@ -94,7 +93,7 @@ with tab_query:
             st.session_state.pop("last_answer", None)
 
     if ask_clicked and question.strip():
-        with st.spinner("Retrieving, reranking, generating, verifying..."):
+        with st.spinner("Querying index..."):
             result = api_post(
                 "/v1/ask",
                 {
@@ -130,11 +129,11 @@ with tab_query:
         # IDK fallback
         idk = answer.get("idk_fallback", {})
         if idk.get("triggered") or answer.get("used_fallback"):
-            st.error("🛑 Structured 'I don't know' fallback triggered")
-            st.write("**Found summary:**", idk.get("found_summary", ""))
-            st.write("**Missing info:**", idk.get("missing_info", ""))
+            st.error("Structured 'I don't know' fallback triggered")
+            st.write(f"Found summary: {idk.get('found_summary', '')}")
+            st.write(f"Missing info: {idk.get('missing_info', '')}")
             if idk.get("suggested_sections"):
-                st.write("**Suggested sections:**", ", ".join(idk["suggested_sections"]))
+                st.write(f"Suggested sections: {', '.join(idk['suggested_sections'])}")
 
         # Citations
         st.divider()
@@ -150,16 +149,15 @@ with tab_query:
                 f"{cit.get('section_heading', 'Unknown section')}",
                 expanded=False,
             ):
-                st.write("**Chunk text:**")
-                st.write(cit.get("chunk_text", ""))
-                st.write(f"**Rerank score:** {cit.get('rerank_score', 0):.4f}")
+                st.write(f"Chunk text: {cit.get('chunk_text', '')}")
+                st.write(f"Rerank score: {cit.get('rerank_score', 0):.4f}")
                 supported = cit.get("supported")
                 if supported is True:
-                    st.success("✅ Citation verified")
+                    st.success("Citation verified")
                 elif supported is False:
-                    st.error("❌ Citation NOT supported")
+                    st.error("Citation NOT supported")
                 else:
-                    st.info("⚪ Verification not available")
+                    st.info("Verification not available")
 
 # ---------------------------------------------------------------------------
 # Tab: Documents
@@ -172,13 +170,13 @@ with tab_docs:
     docs_data = st.session_state.get("docs") or api_get("/v1/documents")
 
     if docs_data:
-        st.write(f"**Active strategy:** {docs_data.get('active_strategy', '?')}")
-        st.write(f"**Available strategies:** {', '.join(docs_data.get('available_strategies', []))}")
-        st.write("**Strategy indexes:**")
+        st.write(f"Active strategy: {docs_data.get('active_strategy', '?')}")
+        st.write(f"Available strategies: {', '.join(docs_data.get('available_strategies', []))}")
+        st.write("Strategy indexes:")
         st.json(docs_data.get("strategy_indexes", {}))
 
         st.divider()
-        st.write("**Documents:**")
+        st.write("Documents:")
         for d in docs_data.get("documents", []):
             with st.expander(f"{d.get('source_file', '?')} ({d.get('chunk_count', 0)} chunks)"):
                 st.write(f"Chunk count: {d.get('chunk_count', 0)}")
@@ -222,13 +220,13 @@ with tab_benchmark:
     st.subheader("Chunking Benchmark Report")
     report = api_get("/v1/eval/report")
     if report:
-        st.write(f"**Source:** {report.get('source_title', '?')}")
-        st.write(f"**Winning strategy:** {report.get('summary', {}).get('winning_strategy', '?')}")
-        st.write(f"**Winning composite:** {report.get('summary', {}).get('winning_composite', 0):.4f}")
+        st.write(f"Source: {report.get('source_title', '?')}")
+        st.write(f"Winning strategy: {report.get('summary', {}).get('winning_strategy', '?')}")
+        st.write(f"Winning composite: {report.get('summary', {}).get('winning_composite', 0):.4f}")
         st.write(report.get("summary", {}).get("rationale", ""))
 
         st.divider()
-        st.write("**Per-strategy comparison:**")
+        st.write("Per-strategy comparison:")
         per = report.get("per_strategy", {})
         rows = []
         for st_name, m in per.items():
@@ -246,9 +244,9 @@ with tab_benchmark:
         st.dataframe(rows, use_container_width=True)
 
         st.divider()
-        st.write("**By question type:**")
+        st.write("By question type:")
         for st_name, m in per.items():
-            st.write(f"**{st_name}**")
+            st.write(f"{st_name}")
             st.json(m.get("by_question_type", {}))
     else:
         st.info("No benchmark report available. Run Phase 4 benchmark first.")
