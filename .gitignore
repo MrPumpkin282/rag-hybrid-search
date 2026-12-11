@@ -1,0 +1,22 @@
+# Environment and secrets
+.env
+
+# Python virtual environment
+.venv/
+
+# Bytecode caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local indexes and data derivatives (rebuilt by ingestion, not committed)
+data/indexes/
+data/raw/
+data/processed/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+data/eval/checkpoints/
+*.pdf

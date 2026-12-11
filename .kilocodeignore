@@ -1,0 +1,12 @@
+data/*
+!data/eval/
+data/eval/*
+!data/eval/chunking_benchmark_report.json
+**/__pycache__/
+*.pyc
+*.faiss
+*.pkl
+*.jsonl
+*.pdf
+.venv/
+.git/

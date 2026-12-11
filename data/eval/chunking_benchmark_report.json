@@ -1,0 +1,56 @@
+{
+  "source_document": "test.pdf",
+  "source_title": "Automate the Boring Stuff with Python",
+  "embedding_model": "dengcao/Qwen3-Embedding-0.6B:Q8_0",
+  "embedding_provider": "ollama",
+  "total_questions": 30,
+  "strategies": [
+    "semantic"
+  ],
+  "winning_strategy": "semantic",
+  "per_strategy": {
+    "semantic": {
+      "num_cases": 30,
+      "avg_correctness": 0.5833,
+      "avg_faithfulness": 1.0,
+      "avg_retrieval_relevance": 0.26,
+      "avg_citation_accuracy": 0.8028,
+      "composite_score": 0.6876,
+      "by_question_type": {
+        "direct_lookup": {
+          "count": 8,
+          "correctness": 0.6,
+          "faithfulness": 1.0,
+          "retrieval_relevance": 0.0,
+          "citation_accuracy": 0.875
+        },
+        "multi_hop": {
+          "count": 7,
+          "correctness": 0.4857,
+          "faithfulness": 1.0,
+          "retrieval_relevance": 0.0,
+          "citation_accuracy": 0.7619
+        },
+        "unanswerable": {
+          "count": 7,
+          "correctness": 1.0,
+          "faithfulness": 1.0,
+          "retrieval_relevance": 1.0,
+          "citation_accuracy": 0.6214
+        },
+        "ambiguous": {
+          "count": 8,
+          "correctness": 0.2875,
+          "faithfulness": 1.0,
+          "retrieval_relevance": 0.1,
+          "citation_accuracy": 0.925
+        }
+      }
+    }
+  },
+  "summary": {
+    "winning_strategy": "semantic",
+    "winning_composite": 0.6876,
+    "rationale": "The 'semantic' chunking strategy achieved the highest composite score (0.6876) across answer correctness, faithfulness, retrieval relevance, and citation accuracy on the 30-question Golden Q&A suite grounded in test.pdf."
+  }
+}

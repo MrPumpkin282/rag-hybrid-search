@@ -1,0 +1,54 @@
+# Docker Compose for the Hybrid RAG Pipeline on Fedora 45 (SELinux enforcing).
+#
+# Services:
+#   api      - FastAPI backend (port 8000)
+#   frontend - Streamlit dashboard (port 8501)
+#
+# SELinux-safe bind mounts use the :z relabel option so container processes
+# can read/write the shared data/ volume and read test.pdf + .env.
+services:
+  api:
+    build: .
+    container_name: hybrid-rag-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_EMBEDDING_MODEL=dengcao/Qwen3-Embedding-0.6B:Q8_0
+      - PORT=8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data:z
+      - ./test.pdf:/app/test.pdf:ro,z
+      - ./.env:/app/.env:ro,z
+    depends_on:
+      - frontend
+
+  frontend:
+    image: streamlit/streamlit:latest
+    container_name: hybrid-rag-frontend
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_EMBEDDING_MODEL=dengcao/Qwen3-Embedding-0.6B:Q8_0
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data:z
+      - ./frontend:/app/frontend:z
+      - ./.env:/app/.env:ro,z
+      - ./test.pdf:/app/test.pdf:ro,z
+    command:
+      - "streamlit"
+      - "run"
+      - "/app/frontend/app.py"
+      - "--server.address=0.0.0.0"
+      - "--server.port=8501"
+    depends_on:
+      - api
