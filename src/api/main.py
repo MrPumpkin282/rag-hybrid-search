@@ -17,12 +17,10 @@ import json
 import os
 import shutil
 from pathlib import Path
-from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from pathlib import Path
 
 # --- Project imports -------------------------------------------------------
 from src.config import (
@@ -38,7 +36,7 @@ from src.config import (
 from src.ingestion.embeddings import OllamaHFEmbeddings
 from src.ingestion.indexer import StrategyIndexer
 from src.ingestion.loader import ingest_file, load_processed
-from src.ingestion.chunker import Chunk, chunk_documents
+from src.ingestion.chunker import chunk_documents
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.reranker import Reranker
 from src.generation.generator import Generator
@@ -77,11 +75,11 @@ class AskRequest(BaseModel):
 class CitationMeta(BaseModel):
     citation_number: int
     source_file: str
-    section_heading: Optional[str]
-    page_number: Optional[int]
+    section_heading: str | None
+    page_number: int | None
     chunk_text: str
     rerank_score: float
-    supported: Optional[bool] = None
+    supported: bool | None = None
 
 
 class AskResponse(BaseModel):
@@ -98,7 +96,7 @@ class AskResponse(BaseModel):
 class DocumentInfo(BaseModel):
     source_file: str
     chunk_count: int
-    page_count: Optional[int] = None
+    page_count: int | None = None
     section_headings: list[str]
 
 
@@ -307,7 +305,7 @@ def documents() -> DocumentsResponse:
 
 @app.post("/v1/ingest", response_model=IngestResponse, tags=["documents"])
 def ingest(
-    file: Optional[UploadFile] = File(default=None),
+    file: UploadFile | None = File(default=None),
     strategy: str = "structure",
     reindex: bool = False,
 ) -> IngestResponse:

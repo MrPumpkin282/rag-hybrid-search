@@ -53,7 +53,7 @@ class CosineDeduplicator:
         tmp.replace(path)
 
     @classmethod
-    def load(cls, path: PathLike, dim: int) -> "CosineDeduplicator":
+    def load(cls, path: PathLike, dim: int) -> CosineDeduplicator:
         instance = cls(dim=dim)
         instance.index = faiss.read_index(str(path))
         return instance

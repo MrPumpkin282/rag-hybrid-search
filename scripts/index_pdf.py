@@ -5,7 +5,6 @@ Default: ingest the existing ``test.pdf`` using the ``structure`` strategy.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 

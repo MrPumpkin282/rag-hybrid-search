@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass
-from typing import Optional
 
 from groq import Groq
 
@@ -27,8 +26,8 @@ class GeneratedAnswer:
 class Generator:
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
         max_retries: int = 4,
     ) -> None:
         self.api_key = (api_key or settings.groq_api_key).strip()
@@ -37,7 +36,7 @@ class Generator:
         self.client = Groq(api_key=self.api_key)
 
     def _call_with_retry(self, messages: list[dict], temperature: float = 0.2) -> str:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 completion = self.client.chat.completions.create(

@@ -13,7 +13,6 @@ import re
 import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
 
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
@@ -31,16 +30,16 @@ class LoadedDocument:
     """A single normalized text block with its provenance metadata."""
 
     source_file: str
-    section_heading: Optional[str]
-    page_number: Optional[int]
+    section_heading: str | None
+    page_number: int | None
     text: str
 
 
-def _split_heading(block: str) -> tuple[Optional[str], str]:
+def _split_heading(block: str) -> tuple[str | None, str]:
     """Pull a heading off the first line of a block, if it looks like one."""
     lines = block.split("\n")
     first = lines[0].strip()
-    heading: Optional[str] = None
+    heading: str | None = None
     md = re.match(r"^(#{1,6})\s+(.+)$", first)
     if md:
         heading = md.group(2).strip()
@@ -61,7 +60,7 @@ def load_pdf(path: Path) -> list[LoadedDocument]:
     reader = PdfReader(str(path))
     documents: list[LoadedDocument] = []
     source = path.name
-    current_heading: Optional[str] = None
+    current_heading: str | None = None
     for page_no, page in enumerate(reader.pages, start=1):
         try:
             text = page.extract_text() or ""
@@ -90,7 +89,7 @@ def load_md(path: Path) -> list[LoadedDocument]:
     text = path.read_text(encoding="utf-8")
     source = path.name
     documents: list[LoadedDocument] = []
-    current_heading: Optional[str] = None
+    current_heading: str | None = None
     for block in _blocks(text):
         heading, body = _split_heading(block)
         if heading:
@@ -139,7 +138,7 @@ def load_html(path: Path) -> list[LoadedDocument]:
     soup = BeautifulSoup(text, "html.parser")
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
-    heading: Optional[str] = None
+    heading: str | None = None
     for level in ("h1", "h2", "h3", "h4", "h5", "h6"):
         node = soup.find(level)
         if node and node.get_text(strip=True):

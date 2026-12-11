@@ -13,16 +13,13 @@ backoff on HTTP ``429`` to avoid rate-limit errors across 150+ eval queries.
 from __future__ import annotations
 
 import json
-import re
 import time
 from dataclasses import dataclass, field
-from typing import Optional
 
 from groq import Groq
 
 from src.config import settings
 from src.generation.verifier import VerificationReport
-from src.ingestion.chunker import Chunk
 from src.retrieval.reranker import RerankedChunk
 
 # ---------------------------------------------------------------------------
@@ -48,7 +45,7 @@ class CaseMetrics:
     # Supporting detail
     generated_answer: str = ""
     citations: list[int] = field(default_factory=list)
-    verification: Optional[VerificationReport] = None
+    verification: VerificationReport | None = None
     judge_reason: str = ""
     retrieval_chapters: list[str] = field(default_factory=list)
     retrieval_pages: list[int] = field(default_factory=list)
@@ -128,8 +125,8 @@ class GroqJudge:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
         min_interval: float = 1.0,
         max_retries: int = 5,
     ) -> None:
@@ -150,7 +147,7 @@ class GroqJudge:
     def _call_with_retry(
         self, messages: list[dict], temperature: float = 0.0
     ) -> str:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 self._pace()

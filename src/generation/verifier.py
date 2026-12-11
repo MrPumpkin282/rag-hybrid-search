@@ -12,7 +12,6 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Optional
 
 from groq import Groq
 
@@ -43,25 +42,28 @@ class VerificationReport:
 class CitationVerifier:
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
         max_retries: int = 4,
+        max_tokens: int = 1024,
     ) -> None:
         self.api_key = (api_key or settings.groq_api_key).strip()
         self.model = model or settings.groq_chat_model
         self.max_retries = max_retries
+        self.max_tokens = max_tokens
         self.client = Groq(api_key=self.api_key)
 
     def _call_with_retry(
-        self, messages: list[dict], temperature: float = 0.0, response_format: Optional[dict] = None
+        self, messages: list[dict], temperature: float = 0.0, response_format: dict | None = None
     ) -> str:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 kwargs = {
                     "model": self.model,
                     "messages": messages,
                     "temperature": temperature,
+                    "max_tokens": self.max_tokens,
                 }
                 if response_format:
                     kwargs["response_format"] = response_format

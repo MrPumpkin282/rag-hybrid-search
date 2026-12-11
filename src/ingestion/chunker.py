@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, Optional
+from collections.abc import Callable
 
 import numpy as np
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+
+# Minimum character length for a semantic chunk before merging with neighbor.
+MIN_SEMANTIC_CHUNK_CHARS = 200
 
 
 @dataclass
@@ -21,8 +24,8 @@ class Chunk:
 
     text: str
     source_document: str
-    section_heading: Optional[str]
-    page_number: Optional[int]
+    section_heading: str | None
+    page_number: int | None
     chunk_index: int
     chunking_strategy: str
     char_count: int
@@ -31,8 +34,8 @@ class Chunk:
 def _make_chunk(
     text: str,
     source: str,
-    heading: Optional[str],
-    page: Optional[int],
+    heading: str | None,
+    page: int | None,
     index: int,
     strategy: str,
 ) -> Chunk:
@@ -112,9 +115,14 @@ def chunk_semantic(
     embed_fn: Callable[[list[str]], list[list[float]]],
     *,
     threshold: float = 0.70,
+    min_chunk_chars: int = MIN_SEMANTIC_CHUNK_CHARS,
     strategy: str = "semantic",
 ) -> list[Chunk]:
-    """Split on topic boundaries using cosine drops between sentence embeddings."""
+    """Split on topic boundaries using cosine drops between sentence embeddings.
+
+    Adjacent chunks smaller than ``min_chunk_chars`` are merged with their
+    neighbor to avoid over-splitting single sentences.
+    """
     if embed_fn is None:
         raise ValueError("embed_fn is required for semantic chunking")
     chunks: list[Chunk] = []
@@ -149,13 +157,59 @@ def chunk_semantic(
                 )
             )
             index += 1
+
+    # Merge tiny chunks with their right neighbor (or left if last).
+    if min_chunk_chars > 0:
+        merged: list[Chunk] = []
+        i = 0
+        while i < len(chunks):
+            c = chunks[i]
+            if c.char_count < min_chunk_chars and i + 1 < len(chunks):
+                # Merge with next chunk.
+                nxt = chunks[i + 1]
+                merged_text = (c.text + " " + nxt.text).strip()
+                merged.append(
+                    Chunk(
+                        text=merged_text,
+                        source_document=c.source_document,
+                        section_heading=c.section_heading or nxt.section_heading,
+                        page_number=c.page_number or nxt.page_number,
+                        chunk_index=len(merged),
+                        chunking_strategy=c.chunking_strategy,
+                        char_count=len(merged_text),
+                    )
+                )
+                i += 2
+            elif c.char_count < min_chunk_chars and merged:
+                # Merge with previous chunk (last one).
+                prev = merged.pop()
+                merged_text = (prev.text + " " + c.text).strip()
+                merged.append(
+                    Chunk(
+                        text=merged_text,
+                        source_document=prev.source_document,
+                        section_heading=prev.section_heading or c.section_heading,
+                        page_number=prev.page_number or c.page_number,
+                        chunk_index=len(merged),
+                        chunking_strategy=prev.chunking_strategy,
+                        char_count=len(merged_text),
+                    )
+                )
+                i += 1
+            else:
+                # Re-assign chunk_index to be sequential.
+                c.chunk_index = len(merged)
+                merged.append(c)
+                i += 1
+        return merged
+
     return chunks
 
 
 def chunk_documents(
     documents,
     strategy: str = "structure",
-    embed_fn: Optional[Callable[[list[str]], list[list[float]]]] = None,
+    embed_fn: Callable[[list[str]], list[list[float]]] | None = None,
     **kwargs,
 ) -> list[Chunk]:
     """Dispatch to the requested chunking strategy."""

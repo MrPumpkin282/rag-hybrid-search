@@ -12,7 +12,7 @@ import os
 import pickle
 from dataclasses import asdict
 from pathlib import Path
-from typing import Sequence
+from collections.abc import Sequence
 
 import faiss
 import numpy as np

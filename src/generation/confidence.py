@@ -13,7 +13,6 @@ chapters/page ranges of ``test.pdf`` to inspect manually.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 import json
 import time
@@ -53,8 +52,8 @@ class ConfidenceResult:
 class ConfidenceScorer:
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
         idk_threshold: float = IDK_THRESHOLD,
         max_retries: int = 4,
     ) -> None:
@@ -65,9 +64,9 @@ class ConfidenceScorer:
         self.client = Groq(api_key=self.api_key)
 
     def _call_with_retry(
-        self, messages: list[dict], temperature: float = 0.0, response_format: Optional[dict] = None
+        self, messages: list[dict], temperature: float = 0.0, response_format: dict | None = None
     ) -> str:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 kwargs = {

@@ -7,7 +7,6 @@ neighbors are fetched by inner product.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import faiss
 import json
@@ -27,7 +26,7 @@ class DenseRetriever:
         self.index_dir = self.base_dir / strategy
         self.index_path = self.index_dir / "index.faiss"
         self.chunks_path = self.index_dir / "chunks.jsonl"
-        self.index: Optional[faiss.IndexFlatIP] = None
+        self.index: faiss.IndexFlatIP | None = None
         self.chunks: list[Chunk] = []
         self._load()
 

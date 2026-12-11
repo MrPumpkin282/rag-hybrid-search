@@ -17,7 +17,6 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
-from typing import Optional
 
 import httpx
 
@@ -74,7 +73,7 @@ class Reranker:
     def _endpoint(self) -> str:
         return f"{NVIDIA_BASE}/{self.model_id}/reranking"
 
-    def _status(self, exc: BaseException) -> Optional[int]:
+    def _status(self, exc: BaseException) -> int | None:
         response = getattr(exc, "response", None)
         if response is None:
             return None
@@ -90,7 +89,7 @@ class Reranker:
     def _post_with_retry(
         self, client: httpx.Client, payload: dict
     ) -> httpx.Response:
-        last_exc: Optional[BaseException] = None
+        last_exc: BaseException | None = None
         for attempt in range(self.max_retries):
             try:
                 response = client.post(

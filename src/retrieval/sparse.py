@@ -8,9 +8,7 @@ from __future__ import annotations
 
 import json
 import pickle
-import re
 from pathlib import Path
-from typing import Optional
 
 from rank_bm25 import BM25Okapi
 
@@ -33,7 +31,7 @@ class SparseRetriever:
         self.index_dir = self.base_dir / strategy
         self.bm25_path = self.index_dir / "bm25_index.pkl"
         self.chunks_path = self.index_dir / "chunks.jsonl"
-        self.bm25: Optional[BM25Okapi] = None
+        self.bm25: BM25Okapi | None = None
         self.chunks: list[Chunk] = []
         self._load()
 
